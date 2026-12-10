@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotización — Survolt Soluciones</title>
+</head>
+<body>
+
+  <header>
+    <h1>Solicitud de cotización</h1>
+    <p>Completa tus datos y te contactamos para evaluar tu proyecto.</p>
+  </header>
+
+  <main>
+    <form action="#" method="post">
+
+      <!--
+        FIELDSET 1: DATOS DE CONTACTO
+        - fieldset agrupa campos relacionados, legend le pone título al grupo.
+        - Cada input necesita su <label for="id"> y el input su id="mismo-valor".
+      -->
+      <fieldset>
+        <legend>Datos de contacto</legend>
+
+        <div>
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" name="nombre" required>
+        </div>
+
+        <div>
+          <label for="correo">Correo electrónico</label>
+          <input type="email" id="correo" name="correo" required>
+        </div>
+
+        <div>
+          <label for="telefono">Teléfono</label>
+          <!-- TODO: input type="tel", con pattern para formato chileno.
+               Ejemplo de pattern: pattern="[0-9]{9}" (9 dígitos, sin +56) -->
+        </div>
+      </fieldset>
+
+      <!--
+        FIELDSET 2: DATOS DE LA PROPIEDAD
+      -->
+      <fieldset>
+        <legend>Datos de la propiedad</legend>
+
+        <div>
+          <label for="comuna">Comuna</label>
+          <!-- TODO: <select id="comuna" name="comuna">
+               con varias <option value="...">...</option>
+               Incluye comunas de tu zona: Coronel, Concepción, Talcahuano, etc. -->
+        </div>
+
+        <div>
+          <!-- TODO: "Tipo de propiedad" con 4 radio buttons (casa / departamento / industrial / agrícola)
+               Recuerda: todos los radio de un mismo grupo comparten el mismo name,
+               pero cada uno tiene su propio id y su propio label:
+
+               <input type="radio" id="tipo-casa" name="tipo-propiedad" value="casa">
+               <label for="tipo-casa">Casa</label>
+          -->
+        </div>
+
+        <div>
+          <label for="consumo">Consumo mensual (kWh)</label>
+          <input type="number" id="consumo" name="consumo" min="0">
+        </div>
+
+        <div>
+          <label for="superficie">Superficie de techo disponible (m²)</label>
+          <!-- TODO: input type="number", id="superficie", name="superficie", min="0" -->
+        </div>
+      </fieldset>
+
+      <!--
+        FIELDSET 3: VISITA Y ARCHIVOS
+      -->
+      <fieldset>
+        <legend>Visita técnica</legend>
+
+        <div>
+          <label for="fecha">Fecha preferida de visita</label>
+          <!-- TODO: input type="date", id="fecha", name="fecha" -->
+        </div>
+
+        <div>
+          <label for="boleta">Adjuntar última boleta (opcional)</label>
+          <!-- TODO: input type="file", id="boleta", name="boleta",
+               accept="image/*,.pdf" -->
+        </div>
+      </fieldset>
+
+      <!--
+        FIELDSET 4: SERVICIOS E INFORMACIÓN ADICIONAL
+      -->
+      <fieldset>
+        <legend>Servicios de interés</legend>
+
+        <!-- TODO: checkboxes múltiples, mismo patrón que los radio pero type="checkbox".
+             Ejemplo: instalación residencial, sistema off-grid, mantenimiento, otro.
+             OJO: a diferencia de los radio, cada checkbox puede tener distinto name
+             (o el mismo name terminado en [] si algún día procesas el form en backend). -->
+
+        <div>
+          <label for="mensaje">Cuéntanos más sobre tu proyecto</label>
+          <!-- TODO: <textarea id="mensaje" name="mensaje" rows="4"></textarea> -->
+        </div>
+      </fieldset>
+
+      <!--
+        ACEPTACIÓN Y ENVÍO
+      -->
+      <div>
+        <!-- TODO: checkbox "Acepto que me contacten con esta información", required -->
+      </div>
+
+      <button type="submit">Enviar solicitud</button>
+
+    </form>
+  </main>
+
+</body>
+</html>
