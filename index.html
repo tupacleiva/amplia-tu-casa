@@ -1,125 +1,329 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cotización — Survolt Soluciones</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amplía tu casa</title>
+<meta name="claude:search" content="Configurador interactivo de ampliaciones de vivienda, pensado para abrirse desde un código QR. La persona elige su población, sector y modelo de casa, ve la planta del terreno y agrega dormitorios, cocina, baño, logia, quincho o segundo piso arrastrándolos sobre el plano. Muestra superficie, ocupación de suelo, avisos y un rango de precio, y arma una solicitud de cotización por WhatsApp. Estilo de plano de arquitectura en blanco y negro con obra nueva en amarillo.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, para vecinos que escanean un QR en el almacén
+   IDEA una lámina de arquitectura: existente en gris, obra nueva achurada en amarillo
+   PICTURE la planta del terreno a escala, con módulos arrastrables
+   COLOUR blanco, tinta negra, hormigón, amarillo obra, verde patio
+   TYPE Hanken Grotesk 800 + Hanken Grotesk
+   LAYOUT laptop: plano grande a la izquierda, panel a la derecha; teléfono: selección, plano, catálogo, barra fija con total */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121211);--ink:light-dark(#151515,#ecebe7);--mute:light-dark(#5b5b56,#a6a59f);--line:light-dark(#d6d5cf,#373632);--paper:light-dark(#f3f2ee,#1c1c1a);--house:light-dark(#e6e5df,#2c2c29);--grass:light-dark(#e3ebd6,#202a1c);--new:light-dark(#f7c600,#e9b900);--newbg:light-dark(#fff3b8,#3a3210);--newink:light-dark(#5c4600,#ffd94d);--warn:light-dark(#c42a1b,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-bottom:2px solid var(--ink);padding-block:20px 18px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.lede{margin:6px 0 0;color:var(--mute);max-width:46ch}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1 1 480px;max-width:640px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:6px;padding:9px 10px;width:100%}
+textarea{min-height:70px;resize:vertical}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+.plan{position:sticky;top:12px;border:1.5px solid var(--ink);border-radius:8px;background:var(--paper);overflow:hidden}
+.planhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.planhead b{font-size:16px}
+.fig{position:relative;height:min(76svh,720px);min-height:420px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.sw{display:inline-block;width:14px;height:14px;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:6px;border-radius:2px}
+h2{font-size:22px;line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;font-weight:800}
+.panel{display:grid;gap:26px}
+.cat{display:grid;gap:8px}
+.mod{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg)}
+.mod:hover{border-color:var(--ink)}
+.mod.on{border-color:var(--ink);background:var(--newbg)}
+.mod input{width:22px;height:22px;accent-color:var(--ink);margin:0}
+.mod .n{font-weight:600}
+.mod .s{font-size:14px;color:var(--mute)}
+.mod .a{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.edit{border:1.5px solid var(--ink);border-radius:8px;padding:14px;background:var(--newbg)}
+.edit[hidden]{display:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:6px}
+.step span{min-width:62px;text-align:center;font-weight:600;white-space:nowrap}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;min-width:44px;padding:0 14px;border-radius:6px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--paper)}
+button:active{transform:translateY(1px)}
+button.pri{background:var(--ink);color:var(--bg)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1.5px solid var(--ink);min-height:48px;padding:4px 6px;font-size:14px;line-height:1.2}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sum{border-top:2px solid var(--ink);padding-top:12px}
+.big{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.05;white-space:nowrap}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:12px;margin:14px 0}
+.kv div{border-left:2px solid var(--line);padding-left:10px}
+.kv b{display:block;font-size:20px;white-space:nowrap}
+.kv span{font-size:13px;color:var(--mute)}
+ul.av{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15px}
+ul.av li{padding-left:22px;position:relative}
+ul.av li::before{content:"";position:absolute;left:4px;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--mute)}
+ul.av li.w{color:var(--warn)}ul.av li.w::before{background:var(--warn)}
+ul.av li.ok::before{background:var(--new)}
+form{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+a.wa{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:8px;background:#128c4a;color:#fff;font-weight:800;text-decoration:none;font-size:17px}
+.note{font-size:13px;color:var(--mute)}
+.bar{display:none}
+footer.band{border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}.plan{position:relative;top:0}.fig{height:min(70svh,620px)}
+.bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:var(--bg);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));font-size:15px}
+.bar b{font-size:18px;white-space:nowrap}body{padding-bottom:70px}}
+@media(max-width:600px){.picks{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.picks label:first-child{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
 
-  <header>
-    <h1>Solicitud de cotización</h1>
-    <p>Completa tus datos y te contactamos para evaluar tu proyecto.</p>
-  </header>
+<header class="band"><div class="wrap top">
+  <div><h1>Amplía tu casa</h1><p class="lede">Elige tu población y tu modelo de casa, y arma tu ampliación sobre el plano. Te enviamos una cotización.</p></div>
+  <div class="picks">
+    <label class="f" for="pob">Población<select id="pob"></select></label>
+    <label class="f" for="sec">Sector<select id="sec"></select></label>
+    <label class="f" for="mdl">Tu casa<select id="mdl"></select></label>
+  </div>
+</div></header>
 
-  <main>
-    <form action="#" method="post">
+<main class="band"><div class="wrap">
+  <section class="plan" aria-label="Plano del terreno">
+    <div class="planhead"><b id="ptitle">Modelo A</b><span id="pdesc"></span></div>
+    <div class="fig" id="fig"><svg id="svg"></svg></div>
+    <div class="legend"><span><i class="sw" style="background:var(--house)"></i>Casa actual</span><span><i class="sw" style="background:var(--new)"></i>Ampliación</span><span><i class="sw" style="background:var(--grass)"></i>Patio libre</span><span>Arrastra los bloques amarillos</span></div>
+  </section>
 
-      <!--
-        FIELDSET 1: DATOS DE CONTACTO
-        - fieldset agrupa campos relacionados, legend le pone título al grupo.
-        - Cada input necesita su <label for="id"> y el input su id="mismo-valor".
-      -->
-      <fieldset>
-        <legend>Datos de contacto</legend>
+  <div class="panel">
+    <section><h2>¿Qué quieres agregar?</h2><div class="cat" id="cat"></div></section>
 
-        <div>
-          <label for="nombre">Nombre completo</label>
-          <input type="text" id="nombre" name="nombre" required>
-        </div>
+    <section class="edit" id="edit" hidden>
+      <div class="row" style="margin:0"><b id="ename"></b><span id="earea" class="a"></span></div>
+      <div class="row"><span>Ancho</span><div class="step"><button type="button" data-d="w" data-v="-0.5" aria-label="Menos ancho">−</button><span id="ew"></span><button type="button" data-d="w" data-v="0.5" aria-label="Más ancho">+</button></div></div>
+      <div class="row"><span>Fondo</span><div class="step"><button type="button" data-d="d" data-v="-0.5" aria-label="Menos fondo">−</button><span id="ed"></span><button type="button" data-d="d" data-v="0.5" aria-label="Más fondo">+</button></div></div>
+      <div class="row"><button type="button" id="rot">Girar 90°</button><button type="button" id="del">Quitar</button></div>
+    </section>
 
-        <div>
-          <label for="correo">Correo electrónico</label>
-          <input type="email" id="correo" name="correo" required>
-        </div>
+    <section><h2>Material</h2><div class="seg" id="mat"></div></section>
 
-        <div>
-          <label for="telefono">Teléfono</label>
-          <!-- TODO: input type="tel", con pattern para formato chileno.
-               Ejemplo de pattern: pattern="[0-9]{9}" (9 dígitos, sin +56) -->
-        </div>
-      </fieldset>
-
-      <!--
-        FIELDSET 2: DATOS DE LA PROPIEDAD
-      -->
-      <fieldset>
-        <legend>Datos de la propiedad</legend>
-
-        <div>
-          <label for="comuna">Comuna</label>
-          <!-- TODO: <select id="comuna" name="comuna">
-               con varias <option value="...">...</option>
-               Incluye comunas de tu zona: Coronel, Concepción, Talcahuano, etc. -->
-        </div>
-
-        <div>
-          <!-- TODO: "Tipo de propiedad" con 4 radio buttons (casa / departamento / industrial / agrícola)
-               Recuerda: todos los radio de un mismo grupo comparten el mismo name,
-               pero cada uno tiene su propio id y su propio label:
-
-               <input type="radio" id="tipo-casa" name="tipo-propiedad" value="casa">
-               <label for="tipo-casa">Casa</label>
-          -->
-        </div>
-
-        <div>
-          <label for="consumo">Consumo mensual (kWh)</label>
-          <input type="number" id="consumo" name="consumo" min="0">
-        </div>
-
-        <div>
-          <label for="superficie">Superficie de techo disponible (m²)</label>
-          <!-- TODO: input type="number", id="superficie", name="superficie", min="0" -->
-        </div>
-      </fieldset>
-
-      <!--
-        FIELDSET 3: VISITA Y ARCHIVOS
-      -->
-      <fieldset>
-        <legend>Visita técnica</legend>
-
-        <div>
-          <label for="fecha">Fecha preferida de visita</label>
-          <!-- TODO: input type="date", id="fecha", name="fecha" -->
-        </div>
-
-        <div>
-          <label for="boleta">Adjuntar última boleta (opcional)</label>
-          <!-- TODO: input type="file", id="boleta", name="boleta",
-               accept="image/*,.pdf" -->
-        </div>
-      </fieldset>
-
-      <!--
-        FIELDSET 4: SERVICIOS E INFORMACIÓN ADICIONAL
-      -->
-      <fieldset>
-        <legend>Servicios de interés</legend>
-
-        <!-- TODO: checkboxes múltiples, mismo patrón que los radio pero type="checkbox".
-             Ejemplo: instalación residencial, sistema off-grid, mantenimiento, otro.
-             OJO: a diferencia de los radio, cada checkbox puede tener distinto name
-             (o el mismo name terminado en [] si algún día procesas el form en backend). -->
-
-        <div>
-          <label for="mensaje">Cuéntanos más sobre tu proyecto</label>
-          <!-- TODO: <textarea id="mensaje" name="mensaje" rows="4"></textarea> -->
-        </div>
-      </fieldset>
-
-      <!--
-        ACEPTACIÓN Y ENVÍO
-      -->
-      <div>
-        <!-- TODO: checkbox "Acepto que me contacten con esta información", required -->
+    <section class="sum">
+      <h2>Tu ampliación</h2>
+      <div class="big" id="price">—</div>
+      <div class="note">Rango referencial con mano de obra y materiales. El valor final se confirma en terreno.</div>
+      <div class="kv">
+        <div><b id="m2">0 m²</b><span>superficie nueva</span></div>
+        <div><b id="tot">35 m²</b><span>casa total</span></div>
+        <div><b id="ocu">0%</b><span>ocupación de suelo</span></div>
+        <div><b id="pat">0 m²</b><span>patio libre</span></div>
       </div>
+      <ul class="av" id="av"></ul>
+    </section>
 
-      <button type="submit">Enviar solicitud</button>
+    <section>
+      <h2>Pide tu cotización</h2>
+      <form id="frm">
+        <div class="two">
+          <label class="f" for="nom">Nombre<input id="nom" autocomplete="name"></label>
+          <label class="f" for="tel">Teléfono<input id="tel" type="tel" autocomplete="tel" placeholder="9 1234 5678"></label>
+        </div>
+        <label class="f" for="dir">Dirección (pasaje y número)<input id="dir" autocomplete="street-address"></label>
+        <label class="f" for="com">Comentario<textarea id="com" placeholder="Ej.: quiero empezar en marzo"></textarea></label>
+        <a class="wa" id="wa" href="#">Enviar por WhatsApp</a>
+        <div class="note">Se abre WhatsApp con tu diseño listo para enviar al <span id="wanum"></span> (número de ejemplo).</div>
+      </form>
+    </section>
+  </div>
+</div></main>
 
-    </form>
-  </main>
+<div class="bar"><span id="bm2">0 m² nuevos</span><b id="bprice">—</b></div>
+<footer class="band"><div class="wrap">Población, plano y precios son de ejemplo. La ocupación de suelo y los permisos dependen del plan regulador de cada comuna.</div></footer>
 
+<script>
+{
+/* ===== CONFIGURACIÓN: aquí se agregan poblaciones, sectores y planos ===== */
+const WHATSAPP = '56912345678';
+const PRECIO_M2 = { // CLP por m², rango [mín, máx]
+  madera:{n:'Madera',r:[420000,560000]},
+  metalcon:{n:'Metalcon',r:[480000,620000]},
+  albanileria:{n:'Albañilería',r:[620000,800000]}
+};
+const FACTOR = {cerrada:1, abierta:0.45, piso2:1.15};
+const OCUPACION_MAX = 0.6;
+const MODELO_A = {
+  id:'A', nombre:'Modelo A', desc:'1 piso · 2 dormitorios · 35 m²',
+  lote:{w:8,d:12}, casa:{x:0,y:4,w:7,d:5},
+  recintos:[
+    {n:'Cocina',x:0,y:4,w:2.6,d:2.5},{n:'Baño',x:2.6,y:4,w:1.6,d:2.5},{n:'Dormitorio 2',x:4.2,y:4,w:2.8,d:2.5},
+    {n:'Living-comedor',x:0,y:6.5,w:4.2,d:2.5},{n:'Dormitorio 1',x:4.2,y:6.5,w:2.8,d:2.5}],
+  puertas:[{x:1.4,y:9,w:0.9},{x:0.9,y:4,w:0.8}],
+  ampliaciones:[
+    {id:'dorm3',n:'Dormitorio 3',s:'Pieza con closet',w:3,d:3,x:4,y:1,t:'cerrada'},
+    {id:'cocina',n:'Cocina-comedor',s:'Extiende la cocina al patio',w:3.5,d:3,x:0,y:1,t:'cerrada'},
+    {id:'bano2',n:'Baño 2',s:'Baño completo',w:1.6,d:2,x:6.4,y:0,t:'cerrada'},
+    {id:'logia',n:'Logia',s:'Lavadero techado',w:2,d:1.5,x:0,y:0,t:'cerrada'},
+    {id:'quincho',n:'Quincho techado',s:'Cobertizo abierto',w:3,d:2.5,x:0,y:0,t:'abierta'},
+    {id:'terraza',n:'Terraza frontal',s:'Techo en el antejardín',w:4,d:2,x:0,y:10,t:'abierta'},
+    {id:'piso2',n:'Segundo piso',s:'Sobre la casa actual',w:7,d:5,x:0,y:4,t:'piso2',fijo:true}]
+};
+const POBLACIONES = [
+  {id:'aromos',n:'Villa Los Aromos, Coronel',sectores:['Sector 1','Sector 2','Sector 3'],modelos:[MODELO_A]}
+];
+/* ======================================================================= */
+
+const $=id=>document.getElementById(id);
+const clp=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Math.round(n/10000)*10000);
+const m=n=>n.toLocaleString('es-CL',{minimumFractionDigits:n%1?1:0,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={pob:POBLACIONES[0],mod:null,mat:'metalcon',m:{},sel:null};
+
+function loadModel(md){
+  S.mod=md;S.m={};S.sel=null;
+  md.ampliaciones.forEach(a=>S.m[a.id]={...a,on:false});
+  S.m.dorm3.on=true;S.m.quincho.on=true;S.sel='dorm3';
+  $('ptitle').textContent=md.nombre;$('pdesc').textContent=md.desc;
+  renderCat();update();
+}
+function fillPicks(){
+  $('pob').innerHTML=POBLACIONES.map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join('');
+  fillSec();
+}
+function fillSec(){
+  $('sec').innerHTML=S.pob.sectores.map(s=>`<option>${esc(s)}</option>`).join('');
+  $('mdl').innerHTML=S.pob.modelos.map((md,i)=>`<option value="${i}">${esc(md.nombre)} (${esc(md.desc)})</option>`).join('');
+  loadModel(S.pob.modelos[0]);
+}
+$('pob').onchange=e=>{S.pob=POBLACIONES[e.target.value];fillSec()};
+$('mdl').onchange=e=>loadModel(S.pob.modelos[e.target.value]);
+
+const area=a=>a.w*a.d;
+const on=()=>Object.values(S.m).filter(a=>a.on);
+const over=(a,b)=>a.x<b.x+b.w-1e-6&&b.x<a.x+a.w-1e-6&&a.y<b.y+b.d-1e-6&&b.y<a.y+a.d-1e-6;
+
+function renderCat(){
+  $('cat').innerHTML=Object.values(S.m).map(a=>`<label class="mod ${a.on?'on':''}" for="c-${a.id}"><input type="checkbox" id="c-${a.id}" data-id="${a.id}" ${a.on?'checked':''}><span><span class="n">${esc(a.n)}</span><br><span class="s">${esc(a.s)} · ${m(a.w)} × ${m(a.d)} m</span></span><span class="a">${m(area(a))} m²</span></label>`).join('');
+  $('cat').querySelectorAll('input').forEach(i=>i.onchange=()=>{const a=S.m[i.dataset.id];a.on=i.checked;S.sel=i.checked&&!a.fijo?a.id:(S.sel===a.id?null:S.sel);renderCat();update()});
+}
+$('mat').innerHTML=Object.entries(PRECIO_M2).map(([k,v])=>`<button type="button" data-k="${k}">${v.n}</button>`).join('');
+$('mat').onclick=e=>{const b=e.target.closest('button');if(b){S.mat=b.dataset.k;update()}};
+
+$('edit').onclick=e=>{
+  const b=e.target.closest('button');const a=S.m[S.sel];if(!b||!a)return;
+  const L=S.mod.lote;
+  if(b.dataset.d){const k=b.dataset.d;a[k]=Math.min(k==='w'?L.w:6,Math.max(1,a[k]+ +b.dataset.v))}
+  if(b.id==='rot'){[a.w,a.d]=[a.d,a.w]}
+  if(b.id==='del'){a.on=false;S.sel=null}
+  a.x=Math.min(Math.max(0,a.x),L.w-a.w);a.y=Math.min(Math.max(0,a.y),L.d-a.d);
+  renderCat();update();
+};
+
+function calc(){
+  const L=S.mod.lote,C=S.mod.casa,act=on(),ground=act.filter(a=>a.t!=='piso2');
+  const nuevo=act.reduce((s,a)=>s+(a.t==='abierta'?0:area(a)),0);
+  const techo=act.reduce((s,a)=>s+area(a),0);
+  const suelo=area(C)+ground.reduce((s,a)=>s+area(a),0);
+  const ocu=suelo/(L.w*L.d);
+  const [lo,hi]=PRECIO_M2[S.mat].r;
+  const k=act.reduce((s,a)=>s+area(a)*FACTOR[a.t],0);
+  const av=[],bad=new Set();
+  ground.forEach((a,i)=>{
+    if(over(a,C)){bad.add(a.id);av.push(['w',`${a.n} se cruza con la casa. Muévelo al patio.`])}
+    ground.slice(i+1).forEach(b=>{if(over(a,b)){bad.add(a.id);bad.add(b.id);av.push(['w',`${a.n} y ${b.n} se cruzan.`])}});
+  });
+  if(ocu>OCUPACION_MAX)av.push(['w',`Ocupas el ${Math.round(ocu*100)}% del terreno. Muchas comunas permiten hasta ${OCUPACION_MAX*100}%.`]);
+  const ady=ground.filter(a=>a.t==='cerrada'&&(a.x<=0||a.x+a.w>=L.w||a.y<=0));
+  if(ady.length)av.push(['',`${ady.map(a=>a.n).join(', ')} queda pegado al vecino: lleva muro cortafuego.`]);
+  if(S.m.piso2?.on)av.push(['','El segundo piso requiere cálculo estructural y escalera.']);
+  if(act.length&&!bad.size)av.push(['ok','El diseño cabe en tu terreno.']);
+  return {nuevo,techo,ocu,patio:L.w*L.d-suelo,lo:k*lo,hi:k*hi,av,bad,total:area(C)+nuevo};
+}
+
+const svg=$('svg'),fig=$('fig');let K=1,OX=0,OY=0,R=null;
+function draw(){
+  const L=S.mod.lote,C=S.mod.casa,W=fig.clientWidth,H=fig.clientHeight,r=R||calc();
+  const ml=46,mr=18,mt=34,mb=60;
+  K=Math.min((W-ml-mr)/L.w,(H-mt-mb)/L.d);
+  OX=ml+((W-ml-mr)-L.w*K)/2;OY=mt+((H-mt-mb)-L.d*K)/2;
+  const X=v=>OX+v*K,Y=v=>OY+v*K,ink='var(--ink)';
+  const t=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o} style="paint-order:stroke;stroke:var(--paper);stroke-width:4px">${esc(s)}</text>`;
+  let h=`<defs><pattern id="hn" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--new)"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--newink)" stroke-width="1.2" opacity=".35"/></pattern><pattern id="ha" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--newbg)"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--new)" stroke-width="2"/></pattern></defs>`;
+  h+=`<g font-size="13" font-family="Hanken Grotesk,system-ui,sans-serif" fill="${ink}">`;
+  h+=`<rect x="${X(0)}" y="${Y(0)}" width="${L.w*K}" height="${L.d*K}" fill="var(--grass)" stroke="${ink}" stroke-width="2.5" stroke-dasharray="10 4"/>`;
+  h+=`<line x1="${X(0)}" y1="${Y(L.d)}" x2="${X(L.w)}" y2="${Y(L.d)}" stroke="${ink}" stroke-width="4"/>`;
+  h+=`<rect x="${X(0)-20}" y="${Y(L.d)+14}" width="${L.w*K+40}" height="${mb-22}" fill="var(--line)" opacity=".6"/>`;
+  h+=t(X(L.w/2),Y(L.d)+14+(mb-22)/2+5,'Calle · reja de acceso','text-anchor="middle" font-weight="600"');
+  h+=t(X(L.w/2),Y(0)-12,`${m(L.w)} m`,'text-anchor="middle" font-weight="600"');
+  h+=t(X(0)-10,Y(L.d/2),`${m(L.d)} m`,`text-anchor="middle" font-weight="600" transform="rotate(-90 ${X(0)-10} ${Y(L.d/2)})" dy="-4"`);
+  h+=t(X(L.w-0.15),Y(C.y+C.d+(L.d-C.y-C.d)/2)+5,'Antejardín','text-anchor="end" fill="var(--mute)"');
+  h+=t(X(L.w-0.15),Y(0.45)+5,'Patio','text-anchor="end" fill="var(--mute)"');
+  // casa actual
+  h+=`<rect x="${X(C.x)}" y="${Y(C.y)}" width="${C.w*K}" height="${C.d*K}" fill="var(--house)"/>`;
+  S.mod.recintos.forEach(q=>{h+=`<rect x="${X(q.x)}" y="${Y(q.y)}" width="${q.w*K}" height="${q.d*K}" fill="none" stroke="${ink}" stroke-width="1.5"/>`;
+    const lab=q.w*K>q.n.length*7.2+8?q.n:q.n.split(/[ -]/)[0];h+=t(X(q.x+q.w/2),Y(q.y+q.d/2)+5,lab,'text-anchor="middle"')});
+  h+=`<rect x="${X(C.x)}" y="${Y(C.y)}" width="${C.w*K}" height="${C.d*K}" fill="none" stroke="${ink}" stroke-width="4"/>`;
+  S.mod.puertas.forEach(p=>{h+=`<line x1="${X(p.x)}" y1="${Y(p.y)}" x2="${X(p.x+p.w)}" y2="${Y(p.y)}" stroke="var(--house)" stroke-width="6"/>`});
+  // ampliaciones
+  const act=on();
+  act.filter(a=>a.t!=='piso2').forEach(a=>{
+    const bad=r.bad.has(a.id),sel=S.sel===a.id,x=X(a.x),y=Y(a.y),w=a.w*K,d=a.d*K;
+    h+=`<g data-id="${a.id}" style="cursor:grab"><rect x="${x}" y="${y}" width="${w}" height="${d}" fill="url(#${a.t==='abierta'?'ha':'hn'})" fill-opacity="${a.t==='abierta'?.9:.92}" stroke="${bad?'var(--warn)':ink}" stroke-width="${sel?4:2}" ${a.t==='abierta'?'stroke-dasharray="7 4"':''}/>`;
+    const nm=w>a.n.length*7.4+10?a.n:'';
+    if(nm)h+=t(x+w/2,y+d/2-2,nm,'text-anchor="middle" font-weight="800"');
+    h+=t(x+w/2,y+d/2+(nm?15:5),`${m(area(a))} m²`,'text-anchor="middle"');
+    h+=`</g>`;
+  });
+  if(S.m.piso2?.on){const a=S.m.piso2;h+=`<rect x="${X(a.x)+5}" y="${Y(a.y)+5}" width="${a.w*K-10}" height="${a.d*K-10}" fill="none" stroke="var(--new)" stroke-width="5" stroke-dasharray="12 6"/>`;
+    h+=`<rect x="${X(a.x+a.w)-104}" y="${Y(a.y)+10}" width="94" height="24" rx="4" fill="var(--new)"/><text x="${X(a.x+a.w)-57}" y="${Y(a.y)+27}" text-anchor="middle" font-weight="800" fill="#151515">+ 2° piso</text>`}
+  // norte
+  h+=`<g transform="translate(${W-30},${22})"><path d="M0 -12 L7 8 L0 3 L-7 8Z" fill="${ink}"/><text y="22" text-anchor="middle" font-size="12" font-weight="800">N</text></g>`;
+  svg.innerHTML=h+'</g>';
+}
+new ResizeObserver(()=>S.mod&&draw()).observe(fig);
+
+let drag=null;
+svg.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('[data-id]');if(!g)return;
+  const a=S.m[g.dataset.id];S.sel=a.id;drag={a,px:e.clientX,py:e.clientY,x:a.x,y:a.y};
+  svg.setPointerCapture(e.pointerId);update();e.preventDefault();
+});
+let raf=0;
+svg.addEventListener('pointermove',e=>{
+  if(!drag)return;const L=S.mod.lote,a=drag.a,sn=v=>Math.round(v/0.25)*0.25;
+  a.x=Math.min(Math.max(0,sn(drag.x+(e.clientX-drag.px)/K)),L.w-a.w);
+  a.y=Math.min(Math.max(0,sn(drag.y+(e.clientY-drag.py)/K)),L.d-a.d);
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()});
+});
+const end=()=>{drag=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+
+function update(){
+  R=calc();const r=R;draw();
+  $('mat').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.mat));
+  const p=r.lo?`${clp(r.lo)} – ${clp(r.hi)}`:'Elige una ampliación';
+  $('price').textContent=p;$('bprice').textContent=r.lo?`${clp(r.lo)} – ${clp(r.hi)}`:'—';
+  $('m2').textContent=`${m(r.nuevo)} m²`;$('bm2').textContent=`${m(r.techo)} m² nuevos`;
+  $('tot').textContent=`${m(r.total)} m²`;$('ocu').textContent=`${Math.round(r.ocu*100)}%`;$('pat').textContent=`${m(Math.max(0,r.patio))} m²`;
+  $('ocu').style.color=r.ocu>OCUPACION_MAX?'var(--warn)':'';
+  $('av').innerHTML=r.av.map(([c,s])=>`<li class="${c}">${esc(s)}</li>`).join('');
+  const a=S.m[S.sel];$('edit').hidden=!(a&&a.on&&!a.fijo);
+  if(a){$('ename').textContent=a.n;$('earea').textContent=`${m(area(a))} m²`;$('ew').textContent=`${m(a.w)} m`;$('ed').textContent=`${m(a.d)} m`}
+  wa();
+}
+function wa(){
+  const r=R,act=on(),v=id=>$(id).value.trim();
+  const lines=['Hola, quiero cotizar una ampliación.',`Población: ${S.pob.n} · ${$('sec').value}`,`Casa: ${S.mod.nombre} (${S.mod.desc})`,'Ampliaciones:',...act.map(a=>`• ${a.n}: ${m(a.w)} × ${m(a.d)} m (${m(area(a))} m²)`),`Material: ${PRECIO_M2[S.mat].n}`,r.lo?`Rango referencial: ${clp(r.lo)} – ${clp(r.hi)}`:'',v('nom')&&`Nombre: ${v('nom')}`,v('tel')&&`Teléfono: ${v('tel')}`,v('dir')&&`Dirección: ${v('dir')}`,v('com')&&`Comentario: ${v('com')}`].filter(Boolean);
+  $('wa').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+$('frm').addEventListener('input',wa);$('sec').addEventListener('change',wa);
+$('frm').addEventListener('submit',e=>e.preventDefault());
+$('wanum').textContent='+56 9 1234 5678';
+fillPicks();
+}
+</script>
 </body>
 </html>
