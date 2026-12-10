@@ -425,7 +425,12 @@ $('frm').addEventListener('input',wa);
 $('frm').addEventListener('submit',e=>e.preventDefault());
 $('wanum').textContent='+56 9 1234 5678';
 const inicio=()=>pickZona(ZONAS.some(z=>z.id===location.hash.slice(1))?location.hash.slice(1):'escuadron');
-CM.cargar('coronel-mapa.json').then(()=>{mapaSvg=CM.dibujar($('mapa'));inicio()}).catch(()=>{inicio()});
+let intentos=0;
+const cargarMapa=()=>CM.cargar('coronel-mapa.json').then(()=>{mapaSvg=CM.dibujar($('mapa'));drawMapa()}).catch(()=>{
+  if(++intentos<3){setTimeout(cargarMapa,1500*intentos);return}
+  $('mapa').innerHTML=`<text x="193" y="400" text-anchor="middle" font-size="16" fill="var(--ink)">No se pudo cargar el mapa.</text><text x="193" y="424" text-anchor="middle" font-size="14" fill="var(--mute)">Recarga la página o usa los botones de sector.</text>`;
+});
+inicio();cargarMapa();
 }
 </script>
 </body>

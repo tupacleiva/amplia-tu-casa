@@ -121,11 +121,16 @@ $('chips').onclick=e=>{const b=e.target.closest('[data-z]');if(b)pickZona(b.data
 $('list').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=S.data[+b.dataset.i];S.pick=S.pick===p?null:p;render();if(S.pick&&matchMedia('(max-width:900px)').matches)$('mapa').scrollIntoView({behavior:'smooth',block:'center'})};
 $('q').addEventListener('input',e=>{S.q=e.target.value;S.pick=null;render()});
 $('clr').onclick=()=>{S.q='';$('q').value='';S.pick=null;render();$('q').focus()};
-Promise.all([CM.cargar('coronel-mapa.json'),fetch('poblaciones.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})]).then(([,d])=>{
+let intentos=0;
+const arrancar=()=>Promise.all([CM.cargar('coronel-mapa.json'),fetch('poblaciones.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})]).then(([,d])=>{
   svg=CM.dibujar($('mapa'));
   S.data=Array.isArray(d)?d.filter(p=>p&&typeof p.nombre==='string'&&SEC.some(z=>z.id===p.sector)):[];
   const h=location.hash.slice(1);if(SEC.some(z=>z.id===h))S.zona=h;render();
-}).catch(()=>{$('cnt').textContent='No se pudo cargar el mapa o la lista de poblaciones.'});
+}).catch(()=>{
+  if(++intentos<3){$('cnt').textContent='Cargando el mapa…';setTimeout(arrancar,1500*intentos);return}
+  $('cnt').textContent='No se pudo cargar el mapa. Recarga la página.';
+});
+arrancar();
 }
 </script>
 </body>
