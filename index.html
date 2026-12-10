@@ -143,11 +143,14 @@ footer.band{border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 </div></main>
 
 <div class="bar"><span id="bm2">0 m² nuevos</span><b id="bprice">—</b></div>
-<footer class="band"><div class="wrap">Población, plano y precios son de ejemplo. La ocupación de suelo y los permisos dependen del plan regulador de cada comuna.</div></footer>
+<footer class="band"><div class="wrap">El modelo de El Canelo viene de un plano de permiso real; Villa Los Aromos y los precios son de ejemplo. La ocupación de suelo y los permisos dependen del plan regulador de cada comuna.</div></footer>
 
 <script>
 {
-/* ===== CONFIGURACIÓN: aquí se agregan poblaciones, sectores y planos ===== */
+/* ===== CONFIGURACIÓN: aquí se agregan poblaciones, sectores y planos =====
+   Medidas en metros. Origen (0,0) = esquina del fondo izquierdo del terreno; y crece hacia la calle.
+   lote.poly: contorno del terreno. calles: lados del contorno que dan a calle (índice del vértice inicial).
+   casa.rects: rectángulos que forman la planta del 1er piso (para choques). casa.contorno: silueta. */
 const WHATSAPP = '56912345678';
 const PRECIO_M2 = { // CLP por m², rango [mín, máx]
   madera:{n:'Madera',r:[420000,560000]},
@@ -156,13 +159,18 @@ const PRECIO_M2 = { // CLP por m², rango [mín, máx]
 };
 const FACTOR = {cerrada:1, abierta:0.45, piso2:1.15};
 const OCUPACION_MAX = 0.6;
+const rect=(x,y,w,d)=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]];
+
 const MODELO_A = {
-  id:'A', nombre:'Modelo A', desc:'1 piso · 2 dormitorios · 35 m²',
-  lote:{w:8,d:12}, casa:{x:0,y:4,w:7,d:5},
+  id:'A', nombre:'Modelo A', desc:'1 piso · 2 dormitorios · 35 m²', pisos:1, sup:35, suelo:35,
+  lote:{w:8,d:12,poly:rect(0,0,8,12),sup:96}, calles:[{i:2,n:'Calle · reja de acceso'}], deslindes:['left','right','top'],
+  casa:{rects:[{x:0,y:4,w:7,d:5}],contorno:rect(0,4,7,5)},
   recintos:[
     {n:'Cocina',x:0,y:4,w:2.6,d:2.5},{n:'Baño',x:2.6,y:4,w:1.6,d:2.5},{n:'Dormitorio 2',x:4.2,y:4,w:2.8,d:2.5},
     {n:'Living-comedor',x:0,y:6.5,w:4.2,d:2.5},{n:'Dormitorio 1',x:4.2,y:6.5,w:2.8,d:2.5}],
   puertas:[{x:1.4,y:9,w:0.9},{x:0.9,y:4,w:0.8}],
+  etiquetas:[{t:'Antejardín',x:7.85,y:10.6,a:'end'},{t:'Patio',x:7.85,y:0.5,a:'end'}],
+  inicial:['dorm3','quincho'],
   ampliaciones:[
     {id:'dorm3',n:'Dormitorio 3',s:'Pieza con closet',w:3,d:3,x:4,y:1,t:'cerrada'},
     {id:'cocina',n:'Cocina-comedor',s:'Extiende la cocina al patio',w:3.5,d:3,x:0,y:1,t:'cerrada'},
@@ -172,8 +180,34 @@ const MODELO_A = {
     {id:'terraza',n:'Terraza frontal',s:'Techo en el antejardín',w:4,d:2,x:0,y:10,t:'abierta'},
     {id:'piso2',n:'Segundo piso',s:'Sobre la casa actual',w:7,d:5,x:0,y:4,t:'piso2',fijo:true}]
 };
+
+// Casa de 2 pisos en lote esquina, tomada del plano de permiso (situación existente, permiso 2021).
+const CANELO_ESQ = {
+  id:'canelo-esq', nombre:'Casa esquina 2 pisos', desc:'2 pisos · 3 dormitorios · 71,9 m²', pisos:2, sup:71.88, suelo:32.95,
+  lote:{w:9.5,d:15,sup:132.26,poly:[[0,0],[9.5,0],[8.89,12.08],[6.15,15],[0,15]]},
+  calles:[{i:1,n:'Calle Lemún'},{i:2,n:''},{i:3,n:'Calle Huenu'}], deslindes:['left','top'],
+  casa:{rects:[{x:1.06,y:5.11,w:4.87,d:3.52},{x:2.52,y:8.63,w:3.41,d:3.67},{x:5.93,y:7.63,w:0.46,d:1.91}],
+        contorno:[[1.06,5.11],[5.93,5.11],[5.93,7.63],[6.39,7.63],[6.39,9.54],[5.93,9.54],[5.93,12.3],[2.52,12.3],[2.52,8.63],[1.06,8.63]]},
+  recintos:[
+    {n:'Estar-comedor',x:1.06,y:5.11,w:4.87,d:3.52},{n:'Baño',x:4.58,y:7.63,w:1.81,d:1.05},
+    {n:'Escalera',x:4.58,y:8.68,w:1.81,d:0.86},{n:'Cocina',x:2.52,y:9.54,w:3.41,d:2.76}],
+  puertas:[{x:1.58,y:5.11,w:1.59},{x:2.52,y:8.7,h:0.8},{x:5.93,y:10.75,h:0.85}],
+  etiquetas:[{t:'Patio',x:9.1,y:0.5,a:'end'},{t:'Antejardín',x:0.2,y:14.6,a:'start'}],
+  inicial:['trasera','estar'],
+  ampliaciones:[
+    {id:'trasera',n:'Ampliación trasera',s:'Recinto adosado al fondo',w:2.9,d:3.85,x:3.25,y:0,t:'cerrada'},
+    {id:'estar',n:'Extensión estar-comedor',s:'Agranda el living hacia el patio',w:4.87,d:1.25,x:1.06,y:3.86,t:'cerrada'},
+    {id:'dorm',n:'Dormitorio',s:'Pieza con closet',w:3,d:3,x:6.3,y:0.2,t:'cerrada'},
+    {id:'bano',n:'Baño',s:'Baño completo',w:1.6,d:2,x:0,y:0,t:'cerrada'},
+    {id:'logia',n:'Logia',s:'Lavadero techado',w:2,d:1.5,x:1.2,y:0,t:'cerrada'},
+    {id:'quincho',n:'Quincho techado',s:'Cobertizo abierto',w:3,d:2.5,x:0,y:0,t:'abierta'},
+    {id:'carport',n:'Estacionamiento techado',s:'Entrada por la calle lateral',w:2.5,d:5,x:6.39,y:6.6,t:'abierta'},
+    {id:'terraza',n:'Terraza de acceso',s:'Techo en el antejardín',w:3.4,d:2,x:2.52,y:12.5,t:'abierta'}]
+};
+
 const POBLACIONES = [
-  {id:'aromos',n:'Villa Los Aromos, Coronel',sectores:['Sector 1','Sector 2','Sector 3'],modelos:[MODELO_A]}
+  {id:'canelo',n:'El Canelo, Coronel',modelos:[CANELO_ESQ],sectores:[{n:'Sector Huenu – Lemún',modelos:['canelo-esq']}]},
+  {id:'aromos',n:'Villa Los Aromos (ejemplo)',modelos:[MODELO_A],sectores:[{n:'Sector 1',modelos:['A']},{n:'Sector 2',modelos:['A']},{n:'Sector 3',modelos:['A']}]}
 ];
 /* ======================================================================= */
 
@@ -181,12 +215,12 @@ const $=id=>document.getElementById(id);
 const clp=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Math.round(n/10000)*10000);
 const m=n=>n.toLocaleString('es-CL',{minimumFractionDigits:n%1?1:0,maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={pob:POBLACIONES[0],mod:null,mat:'metalcon',m:{},sel:null};
+const S={pob:POBLACIONES[0],sec:null,mod:null,mat:'metalcon',m:{},sel:null};
 
 function loadModel(md){
   S.mod=md;S.m={};S.sel=null;
-  md.ampliaciones.forEach(a=>S.m[a.id]={...a,on:false});
-  S.m.dorm3.on=true;S.m.quincho.on=true;S.sel='dorm3';
+  md.ampliaciones.forEach(a=>S.m[a.id]={...a,on:md.inicial.includes(a.id)});
+  S.sel=md.inicial[0]||null;
   $('ptitle').textContent=md.nombre;$('pdesc').textContent=md.desc;
   renderCat();update();
 }
@@ -195,16 +229,24 @@ function fillPicks(){
   fillSec();
 }
 function fillSec(){
-  $('sec').innerHTML=S.pob.sectores.map(s=>`<option>${esc(s)}</option>`).join('');
-  $('mdl').innerHTML=S.pob.modelos.map((md,i)=>`<option value="${i}">${esc(md.nombre)} (${esc(md.desc)})</option>`).join('');
-  loadModel(S.pob.modelos[0]);
+  $('sec').innerHTML=S.pob.sectores.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join('');
+  S.sec=S.pob.sectores[0];fillMdl();
+}
+function fillMdl(){
+  const ms=S.pob.modelos.filter(md=>S.sec.modelos.includes(md.id));
+  $('mdl').innerHTML=ms.map(md=>`<option value="${esc(md.id)}">${esc(md.nombre)} (${esc(md.desc)})</option>`).join('');
+  loadModel(ms[0]);
 }
 $('pob').onchange=e=>{S.pob=POBLACIONES[e.target.value];fillSec()};
-$('mdl').onchange=e=>loadModel(S.pob.modelos[e.target.value]);
+$('sec').onchange=e=>{S.sec=S.pob.sectores[e.target.value];fillMdl()};
+$('mdl').onchange=e=>loadModel(S.pob.modelos.find(md=>md.id===e.target.value));
 
 const area=a=>a.w*a.d;
 const on=()=>Object.values(S.m).filter(a=>a.on);
 const over=(a,b)=>a.x<b.x+b.w-1e-6&&b.x<a.x+a.w-1e-6&&a.y<b.y+b.d-1e-6&&b.y<a.y+a.d-1e-6;
+const pip=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+const dentro=a=>{const e=0.02;return [[a.x+e,a.y+e],[a.x+a.w-e,a.y+e],[a.x+a.w-e,a.y+a.d-e],[a.x+e,a.y+a.d-e]].every(([x,y])=>pip(x,y,S.mod.lote.poly))};
+const clampA=a=>{const L=S.mod.lote;a.x=Math.min(Math.max(0,a.x),L.w-a.w);a.y=Math.min(Math.max(0,a.y),L.d-a.d)};
 
 function renderCat(){
   $('cat').innerHTML=Object.values(S.m).map(a=>`<label class="mod ${a.on?'on':''}" for="c-${a.id}"><input type="checkbox" id="c-${a.id}" data-id="${a.id}" ${a.on?'checked':''}><span><span class="n">${esc(a.n)}</span><br><span class="s">${esc(a.s)} · ${m(a.w)} × ${m(a.d)} m</span></span><span class="a">${m(area(a))} m²</span></label>`).join('');
@@ -216,63 +258,74 @@ $('mat').onclick=e=>{const b=e.target.closest('button');if(b){S.mat=b.dataset.k;
 $('edit').onclick=e=>{
   const b=e.target.closest('button');const a=S.m[S.sel];if(!b||!a)return;
   const L=S.mod.lote;
-  if(b.dataset.d){const k=b.dataset.d;a[k]=Math.min(k==='w'?L.w:6,Math.max(1,a[k]+ +b.dataset.v))}
+  if(b.dataset.d){const k=b.dataset.d;a[k]=Math.min(k==='w'?L.w:6,Math.max(1,+(a[k]+ +b.dataset.v).toFixed(2)))}
   if(b.id==='rot'){[a.w,a.d]=[a.d,a.w]}
   if(b.id==='del'){a.on=false;S.sel=null}
-  a.x=Math.min(Math.max(0,a.x),L.w-a.w);a.y=Math.min(Math.max(0,a.y),L.d-a.d);
-  renderCat();update();
+  clampA(a);renderCat();update();
 };
 
 function calc(){
-  const L=S.mod.lote,C=S.mod.casa,act=on(),ground=act.filter(a=>a.t!=='piso2');
+  const md=S.mod,L=md.lote,act=on(),ground=act.filter(a=>a.t!=='piso2');
   const nuevo=act.reduce((s,a)=>s+(a.t==='abierta'?0:area(a)),0);
   const techo=act.reduce((s,a)=>s+area(a),0);
-  const suelo=area(C)+ground.reduce((s,a)=>s+area(a),0);
-  const ocu=suelo/(L.w*L.d);
+  const suelo=md.suelo+ground.reduce((s,a)=>s+area(a),0);
+  const ocu=suelo/L.sup;
   const [lo,hi]=PRECIO_M2[S.mat].r;
   const k=act.reduce((s,a)=>s+area(a)*FACTOR[a.t],0);
   const av=[],bad=new Set();
   ground.forEach((a,i)=>{
-    if(over(a,C)){bad.add(a.id);av.push(['w',`${a.n} se cruza con la casa. Muévelo al patio.`])}
+    if(!dentro(a)){bad.add(a.id);av.push(['w',`${a.n} se sale del terreno.`])}
+    if(md.casa.rects.some(r=>over(a,r))){bad.add(a.id);av.push(['w',`${a.n} se cruza con la casa. Muévelo al patio.`])}
     ground.slice(i+1).forEach(b=>{if(over(a,b)){bad.add(a.id);bad.add(b.id);av.push(['w',`${a.n} y ${b.n} se cruzan.`])}});
   });
   if(ocu>OCUPACION_MAX)av.push(['w',`Ocupas el ${Math.round(ocu*100)}% del terreno. Muchas comunas permiten hasta ${OCUPACION_MAX*100}%.`]);
-  const ady=ground.filter(a=>a.t==='cerrada'&&(a.x<=0||a.x+a.w>=L.w||a.y<=0));
+  const D=md.deslindes,ady=ground.filter(a=>a.t==='cerrada'&&((D.includes('left')&&a.x<=0.01)||(D.includes('top')&&a.y<=0.01)||(D.includes('right')&&a.x+a.w>=L.w-0.01)));
   if(ady.length)av.push(['',`${ady.map(a=>a.n).join(', ')} queda pegado al vecino: lleva muro cortafuego.`]);
   if(S.m.piso2?.on)av.push(['','El segundo piso requiere cálculo estructural y escalera.']);
   if(act.length&&!bad.size)av.push(['ok','El diseño cabe en tu terreno.']);
-  return {nuevo,techo,ocu,patio:L.w*L.d-suelo,lo:k*lo,hi:k*hi,av,bad,total:area(C)+nuevo};
+  return {nuevo,techo,ocu,patio:L.sup-suelo,lo:k*lo,hi:k*hi,av,bad,total:md.sup+nuevo};
 }
 
 const svg=$('svg'),fig=$('fig');let K=1,OX=0,OY=0,R=null;
 function draw(){
-  const L=S.mod.lote,C=S.mod.casa,W=fig.clientWidth,H=fig.clientHeight,r=R||calc();
-  const ml=46,mr=18,mt=34,mb=60;
+  const md=S.mod,L=md.lote,W=fig.clientWidth,H=fig.clientHeight,r=R||calc();
+  const lado=md.calles.some(c=>{const P=L.poly,a=P[c.i],b=P[(c.i+1)%P.length];return Math.abs(a[0]-b[0])<Math.abs(a[1]-b[1])&&c.n});
+  const ml=46,mr=lado?52:18,mt=34,mb=56;
   K=Math.min((W-ml-mr)/L.w,(H-mt-mb)/L.d);
   OX=ml+((W-ml-mr)-L.w*K)/2;OY=mt+((H-mt-mb)-L.d*K)/2;
   const X=v=>OX+v*K,Y=v=>OY+v*K,ink='var(--ink)';
+  const path=P=>'M'+P.map(([x,y])=>`${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join('L')+'Z';
   const t=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o} style="paint-order:stroke;stroke:var(--paper);stroke-width:4px">${esc(s)}</text>`;
   let h=`<defs><pattern id="hn" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--new)"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--newink)" stroke-width="1.2" opacity=".35"/></pattern><pattern id="ha" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--newbg)"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--new)" stroke-width="2"/></pattern></defs>`;
   h+=`<g font-size="13" font-family="Hanken Grotesk,system-ui,sans-serif" fill="${ink}">`;
-  h+=`<rect x="${X(0)}" y="${Y(0)}" width="${L.w*K}" height="${L.d*K}" fill="var(--grass)" stroke="${ink}" stroke-width="2.5" stroke-dasharray="10 4"/>`;
-  h+=`<line x1="${X(0)}" y1="${Y(L.d)}" x2="${X(L.w)}" y2="${Y(L.d)}" stroke="${ink}" stroke-width="4"/>`;
-  h+=`<rect x="${X(0)-20}" y="${Y(L.d)+14}" width="${L.w*K+40}" height="${mb-22}" fill="var(--line)" opacity=".6"/>`;
-  h+=t(X(L.w/2),Y(L.d)+14+(mb-22)/2+5,'Calle · reja de acceso','text-anchor="middle" font-weight="600"');
+  h+=`<path d="${path(L.poly)}" fill="var(--grass)" stroke="${ink}" stroke-width="2.5" stroke-dasharray="10 4"/>`;
+  const P=L.poly,cx=P.reduce((s,p)=>s+p[0],0)/P.length,cy=P.reduce((s,p)=>s+p[1],0)/P.length;
+  md.calles.forEach(c=>{
+    const a=P[c.i],b=P[(c.i+1)%P.length];
+    h+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="${ink}" stroke-width="5"/>`;
+    if(!c.n)return;
+    const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;let nx=-(b[1]-a[1]),ny=b[0]-a[0];const ln=Math.hypot(nx,ny);nx/=ln;ny/=ln;
+    if(nx*(mx-cx)+ny*(my-cy)<0){nx=-nx;ny=-ny}
+    let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+    const px=X(mx)+nx*26,py=Y(my)+ny*26;
+    h+=t(px,py+4,c.n,`text-anchor="middle" font-weight="600" transform="rotate(${ang.toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)})"`);
+  });
   h+=t(X(L.w/2),Y(0)-12,`${m(L.w)} m`,'text-anchor="middle" font-weight="600"');
   h+=t(X(0)-10,Y(L.d/2),`${m(L.d)} m`,`text-anchor="middle" font-weight="600" transform="rotate(-90 ${X(0)-10} ${Y(L.d/2)})" dy="-4"`);
-  h+=t(X(L.w-0.15),Y(C.y+C.d+(L.d-C.y-C.d)/2)+5,'Antejardín','text-anchor="end" fill="var(--mute)"');
-  h+=t(X(L.w-0.15),Y(0.45)+5,'Patio','text-anchor="end" fill="var(--mute)"');
+  md.etiquetas.forEach(e=>{h+=t(X(e.x),Y(e.y)+5,e.t,`text-anchor="${e.a}" fill="var(--mute)"`)});
   // casa actual
-  h+=`<rect x="${X(C.x)}" y="${Y(C.y)}" width="${C.w*K}" height="${C.d*K}" fill="var(--house)"/>`;
-  S.mod.recintos.forEach(q=>{h+=`<rect x="${X(q.x)}" y="${Y(q.y)}" width="${q.w*K}" height="${q.d*K}" fill="none" stroke="${ink}" stroke-width="1.5"/>`;
-    const lab=q.w*K>q.n.length*7.2+8?q.n:q.n.split(/[ -]/)[0];h+=t(X(q.x+q.w/2),Y(q.y+q.d/2)+5,lab,'text-anchor="middle"')});
-  h+=`<rect x="${X(C.x)}" y="${Y(C.y)}" width="${C.w*K}" height="${C.d*K}" fill="none" stroke="${ink}" stroke-width="4"/>`;
-  S.mod.puertas.forEach(p=>{h+=`<line x1="${X(p.x)}" y1="${Y(p.y)}" x2="${X(p.x+p.w)}" y2="${Y(p.y)}" stroke="var(--house)" stroke-width="6"/>`});
+  h+=`<path d="${path(md.casa.contorno)}" fill="var(--house)"/>`;
+  md.recintos.forEach(q=>{h+=`<rect x="${X(q.x)}" y="${Y(q.y)}" width="${q.w*K}" height="${q.d*K}" fill="var(--house)" stroke="${ink}" stroke-width="1.5"/>`;
+    const lab=q.w*K>q.n.length*7.2+8?q.n:q.n.split(/[ -]/)[0];if(q.w*K>lab.length*7+4&&q.d*K>16)h+=t(X(q.x+q.w/2),Y(q.y+q.d/2)+5,lab,'text-anchor="middle"')});
+  h+=`<path d="${path(md.casa.contorno)}" fill="none" stroke="${ink}" stroke-width="4" stroke-linejoin="miter"/>`;
+  md.puertas.forEach(p=>{h+=p.h?`<line x1="${X(p.x)}" y1="${Y(p.y)}" x2="${X(p.x)}" y2="${Y(p.y+p.h)}" stroke="var(--house)" stroke-width="6"/>`:`<line x1="${X(p.x)}" y1="${Y(p.y)}" x2="${X(p.x+p.w)}" y2="${Y(p.y)}" stroke="var(--house)" stroke-width="6"/>`});
+  if(md.pisos>1){const C=md.casa.contorno,x0=Math.min(...C.map(p=>p[0])),y0=Math.min(...C.map(p=>p[1]));
+    h+=`<rect x="${X(x0)+6}" y="${Y(y0)+6}" width="64" height="22" rx="4" fill="${ink}"/><text x="${X(x0)+38}" y="${Y(y0)+21}" text-anchor="middle" font-weight="800" fill="var(--bg)">${md.pisos} pisos</text>`}
   // ampliaciones
   const act=on();
   act.filter(a=>a.t!=='piso2').forEach(a=>{
     const bad=r.bad.has(a.id),sel=S.sel===a.id,x=X(a.x),y=Y(a.y),w=a.w*K,d=a.d*K;
-    h+=`<g data-id="${a.id}" style="cursor:grab"><rect x="${x}" y="${y}" width="${w}" height="${d}" fill="url(#${a.t==='abierta'?'ha':'hn'})" fill-opacity="${a.t==='abierta'?.9:.92}" stroke="${bad?'var(--warn)':ink}" stroke-width="${sel?4:2}" ${a.t==='abierta'?'stroke-dasharray="7 4"':''}/>`;
+    h+=`<g data-id="${a.id}" style="cursor:grab"><rect x="${x}" y="${y}" width="${w}" height="${d}" fill="url(#${a.t==='abierta'?'ha':'hn'})" fill-opacity=".92" stroke="${bad?'var(--warn)':ink}" stroke-width="${sel?4:2}" ${a.t==='abierta'?'stroke-dasharray="7 4"':''}/>`;
     const nm=w>a.n.length*7.4+10?a.n:'';
     if(nm)h+=t(x+w/2,y+d/2-2,nm,'text-anchor="middle" font-weight="800"');
     h+=t(x+w/2,y+d/2+(nm?15:5),`${m(area(a))} m²`,'text-anchor="middle"');
@@ -280,7 +333,6 @@ function draw(){
   });
   if(S.m.piso2?.on){const a=S.m.piso2;h+=`<rect x="${X(a.x)+5}" y="${Y(a.y)+5}" width="${a.w*K-10}" height="${a.d*K-10}" fill="none" stroke="var(--new)" stroke-width="5" stroke-dasharray="12 6"/>`;
     h+=`<rect x="${X(a.x+a.w)-104}" y="${Y(a.y)+10}" width="94" height="24" rx="4" fill="var(--new)"/><text x="${X(a.x+a.w)-57}" y="${Y(a.y)+27}" text-anchor="middle" font-weight="800" fill="#151515">+ 2° piso</text>`}
-  // norte
   h+=`<g transform="translate(${W-30},${22})"><path d="M0 -12 L7 8 L0 3 L-7 8Z" fill="${ink}"/><text y="22" text-anchor="middle" font-size="12" font-weight="800">N</text></g>`;
   svg.innerHTML=h+'</g>';
 }
@@ -294,9 +346,8 @@ svg.addEventListener('pointerdown',e=>{
 });
 let raf=0;
 svg.addEventListener('pointermove',e=>{
-  if(!drag)return;const L=S.mod.lote,a=drag.a,sn=v=>Math.round(v/0.25)*0.25;
-  a.x=Math.min(Math.max(0,sn(drag.x+(e.clientX-drag.px)/K)),L.w-a.w);
-  a.y=Math.min(Math.max(0,sn(drag.y+(e.clientY-drag.py)/K)),L.d-a.d);
+  if(!drag)return;const a=drag.a,sn=v=>Math.round(v/0.05)*0.05;
+  a.x=sn(drag.x+(e.clientX-drag.px)/K);a.y=sn(drag.y+(e.clientY-drag.py)/K);clampA(a);
   if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()});
 });
 const end=()=>{drag=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
@@ -307,19 +358,19 @@ function update(){
   const p=r.lo?`${clp(r.lo)} – ${clp(r.hi)}`:'Elige una ampliación';
   $('price').textContent=p;$('bprice').textContent=r.lo?`${clp(r.lo)} – ${clp(r.hi)}`:'—';
   $('m2').textContent=`${m(r.nuevo)} m²`;$('bm2').textContent=`${m(r.techo)} m² nuevos`;
-  $('tot').textContent=`${m(r.total)} m²`;$('ocu').textContent=`${Math.round(r.ocu*100)}%`;$('pat').textContent=`${m(Math.max(0,r.patio))} m²`;
+  $('tot').textContent=`${m(Math.round(r.total*100)/100)} m²`;$('ocu').textContent=`${Math.round(r.ocu*100)}%`;$('pat').textContent=`${m(Math.round(Math.max(0,r.patio)*10)/10)} m²`;
   $('ocu').style.color=r.ocu>OCUPACION_MAX?'var(--warn)':'';
   $('av').innerHTML=r.av.map(([c,s])=>`<li class="${c}">${esc(s)}</li>`).join('');
   const a=S.m[S.sel];$('edit').hidden=!(a&&a.on&&!a.fijo);
-  if(a){$('ename').textContent=a.n;$('earea').textContent=`${m(area(a))} m²`;$('ew').textContent=`${m(a.w)} m`;$('ed').textContent=`${m(a.d)} m`}
+  if(a){$('ename').textContent=a.n;$('earea').textContent=`${m(Math.round(area(a)*100)/100)} m²`;$('ew').textContent=`${m(a.w)} m`;$('ed').textContent=`${m(a.d)} m`}
   wa();
 }
 function wa(){
   const r=R,act=on(),v=id=>$(id).value.trim();
-  const lines=['Hola, quiero cotizar una ampliación.',`Población: ${S.pob.n} · ${$('sec').value}`,`Casa: ${S.mod.nombre} (${S.mod.desc})`,'Ampliaciones:',...act.map(a=>`• ${a.n}: ${m(a.w)} × ${m(a.d)} m (${m(area(a))} m²)`),`Material: ${PRECIO_M2[S.mat].n}`,r.lo?`Rango referencial: ${clp(r.lo)} – ${clp(r.hi)}`:'',v('nom')&&`Nombre: ${v('nom')}`,v('tel')&&`Teléfono: ${v('tel')}`,v('dir')&&`Dirección: ${v('dir')}`,v('com')&&`Comentario: ${v('com')}`].filter(Boolean);
+  const lines=['Hola, quiero cotizar una ampliación.',`Población: ${S.pob.n} · ${S.sec.n}`,`Casa: ${S.mod.nombre} (${S.mod.desc})`,'Ampliaciones:',...act.map(a=>`• ${a.n}: ${m(a.w)} × ${m(a.d)} m (${m(Math.round(area(a)*100)/100)} m²)`),`Material: ${PRECIO_M2[S.mat].n}`,r.lo?`Rango referencial: ${clp(r.lo)} – ${clp(r.hi)}`:'',v('nom')&&`Nombre: ${v('nom')}`,v('tel')&&`Teléfono: ${v('tel')}`,v('dir')&&`Dirección: ${v('dir')}`,v('com')&&`Comentario: ${v('com')}`].filter(Boolean);
   $('wa').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
-$('frm').addEventListener('input',wa);$('sec').addEventListener('change',wa);
+$('frm').addEventListener('input',wa);
 $('frm').addEventListener('submit',e=>e.preventDefault());
 $('wanum').textContent='+56 9 1234 5678';
 fillPicks();
