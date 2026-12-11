@@ -90,5 +90,15 @@
 {"nombre": "Mártires del Carbón", "conocida_como": [], "sector": "sur", "confirmar": true},
 {"nombre": "Salvador Allende", "conocida_como": [], "sector": "sur", "confirmar": true},
 {"nombre": "Puerto Sur", "conocida_como": [], "sector": "isla", "confirmar": true},
-{"nombre": "Puerto Norte", "conocida_como": [], "sector": "isla", "confirmar": true}
+{"nombre": "Puerto Norte", "conocida_como": [], "sector": "isla", "confirmar": true},
+{"nombre": "Condominio Alto Pinares", "conocida_como": [], "sector": "norte", "lon": -73.13978, "lat": -36.89686},
+{"nombre": "Condominio social Emmanuel", "conocida_como": [], "sector": "centro", "lon": -73.16545, "lat": -37.01564},
+{"nombre": "Doña Isidora", "conocida_como": [], "sector": "villamora", "lon": -73.15588, "lat": -37.00771},
+{"nombre": "Conjunto Miramar", "conocida_como": [], "sector": "villamora", "lon": -73.15758, "lat": -37.01584},
+{"nombre": "Condominio Brisa Marina", "conocida_como": [], "sector": "lagunillas", "lon": -73.16959, "lat": -36.98637},
+{"nombre": "Condominio Alto Pinares 2", "conocida_como": [], "sector": "norte", "lon": -73.13767, "lat": -36.89706},
+{"nombre": "Campamento El Esfuerzo/El Mirador", "conocida_como": [], "sector": "centro", "lon": -73.16393, "lat": -37.01894},
+{"nombre": "Condominio Brisa Marina III", "conocida_como": [], "sector": "lagunillas", "lon": -73.16787, "lat": -36.98935},
+{"nombre": "Condominio Paseo del Mar", "conocida_como": [], "sector": "lagunillas", "lon": -73.16351, "lat": -36.97804},
+{"nombre": "Condominio Alto Diaguitas", "conocida_como": [], "sector": "lagunillas", "lon": -73.17031, "lat": -36.99523}
 ]

@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Poblaciones de Coronel</title>
-<meta name="claude:search" content="Mapa y buscador de las poblaciones de Coronel por sector. Se escribe el nombre oficial de una población o como la conoce la gente y el mapa real de la ciudad, con sus calles y la Ruta 160, marca dónde queda y en qué sector: Norte, Escuadrón, Lagunillas, Camilo Olavarría, Villa Mora, Schwager, Centro, Cerros, Sur o Isla Santa María.">
+<meta name="claude:search" content="Mapa y buscador de las poblaciones de Coronel. Se escribe el nombre oficial de una población o como la conoce la gente, y el mapa real de la ciudad, con calles, costa y Ruta 160, se acerca y marca el área de esa población. Lista alfabética con nombres populares y lugares de referencia.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, para cualquier vecino o repartidor que busca dónde queda una población
-   IDEA el plano de la ciudad con índice de poblaciones, como una guía de calles de bolsillo
-   PICTURE el mapa real de Coronel (costa, calles, Ruta 160) con los sectores, que se enciende al buscar
-   COLOUR blanco, tinta, mar celeste, sectores color papel, amarillo para lo encontrado, rojo ruta
+   IDEA una guía de calles de bolsillo: índice a la derecha, plano a la izquierda que se acerca a lo que buscas
+   PICTURE el mapa real de Coronel (costa, calles, Ruta 160) con un punto por población; al elegir una se marca su área
+   COLOUR blanco, tinta, mar celeste, tierra papel, amarillo para lo elegido, rojo ruta
    TYPE Hanken Grotesk 800 + Hanken Grotesk
    LAYOUT laptop: buscador arriba, mapa alto a la izquierda, índice a la derecha; teléfono: buscador, mapa, índice */
-:root{color-scheme:light dark;--sea:light-dark(#d6e6f0,#14212a);--land:light-dark(#f1efe9,#1d1d1b);--zone:light-dark(#fffdf7,#2a2a27);--street:light-dark(#b9b6ad,#55534d);--street2:light-dark(#7d7a71,#8a877f);--road:light-dark(#c62f1e,#ff7a5c);--bg:light-dark(#fff,#121211);--ink:light-dark(#151515,#ecebe7);--mute:light-dark(#5b5b56,#a6a59f);--line:light-dark(#d6d5cf,#373632);--paper:light-dark(#f3f2ee,#1c1c1a);--new:light-dark(#f7c600,#e9b900);--newbg:light-dark(#fff3b8,#3a3210)}
+:root{color-scheme:light dark;--sea:light-dark(#d6e6f0,#14212a);--land:light-dark(#f1efe9,#1d1d1b);--urb:light-dark(#fbfaf6,#272724);--street:light-dark(#b9b6ad,#55534d);--street2:light-dark(#7d7a71,#8a877f);--road:light-dark(#c62f1e,#ff7a5c);--bg:light-dark(#fff,#121211);--ink:light-dark(#151515,#ecebe7);--mute:light-dark(#5b5b56,#a6a59f);--line:light-dark(#d6d5cf,#373632);--paper:light-dark(#f3f2ee,#1c1c1a);--new:light-dark(#f7c600,#e9b900);--newbg:light-dark(#fff3b8,#3a3210)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -31,58 +31,62 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:
 .search input::-webkit-search-cancel-button{display:none}
 .search button{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-width:44px;min-height:44px;border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer}
 .cnt{margin-top:6px;font-size:14px;color:var(--mute)}
-main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
-.mapbox{position:sticky;top:12px;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:linear-gradient(90deg,var(--sea) 50%,var(--land) 50%);display:flex;justify-content:center}
-.mapbox svg{display:block;width:100%;height:auto;max-height:86svh}
-.zn{cursor:pointer}.zn:hover{fill:var(--newbg)}.zn:focus{outline:none}.zn:focus-visible{stroke-width:2.5}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.chip{font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.zinfo{margin:-6px 0 16px;color:var(--mute)}
-.grp{margin:0 0 22px}
-.grp h2{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:22px;line-height:1.15;margin:0;padding-bottom:6px;border-bottom:2px solid var(--ink);font-weight:800}
-.grp h2 span{font-size:14px;font-weight:500;color:var(--mute);white-space:nowrap}
-.grp ul{list-style:none;margin:0;padding:0}
-.grp li{border-bottom:1px solid var(--line)}
-.grp li button{all:unset;box-sizing:border-box;display:flex;width:100%;justify-content:space-between;gap:12px;padding:10px 6px;cursor:pointer;border-radius:4px}
-.grp li button:hover,.grp li button[aria-pressed=true]{background:var(--newbg)}
-.grp li button:focus-visible{outline:2px solid var(--ink)}
-.grp li b{font-weight:600}
-.grp li small{display:block;color:var(--mute);font-size:14px}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.mapbox{position:sticky;top:12px;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--sea);width:100%;max-width:calc(86svh * 386 / 815);margin-inline:auto}
+.mapbox svg{display:block;width:100%;height:auto;aspect-ratio:386/815;touch-action:manipulation}
+.dot{cursor:pointer}
+.reset{position:absolute;left:10px;top:10px;font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.sel{border:2px solid var(--ink);border-radius:10px;padding:14px 16px;margin-bottom:18px;background:var(--newbg)}
+.sel h2{font-size:24px;line-height:1.1;margin:0 0 4px;font-weight:800}
+.sel p{margin:2px 0;font-size:15px}
+.sel .nota{color:var(--mute);font-size:13px;margin-top:6px}
+.lista h2{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 6px}
+.lista ul{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.lista li{border-bottom:1px solid var(--line)}
+.lista li button{all:unset;box-sizing:border-box;display:flex;width:100%;justify-content:space-between;gap:12px;padding:10px 6px;cursor:pointer;border-radius:4px}
+.lista li button:hover,.lista li button[aria-pressed=true]{background:var(--newbg)}
+.lista li button:focus-visible{outline:2px solid var(--ink)}
+.lista li b{font-weight:600}
+.lista li small{display:block;color:var(--mute);font-size:14px}
 .tag{flex:none;align-self:center;font-size:12px;padding:2px 8px;border-radius:10px;border:1px dashed var(--mute);color:var(--mute);white-space:nowrap}
-.tag.loc{border-style:solid}
 mark{background:var(--newbg);color:inherit;border-radius:3px;padding:0 1px}
 .empty{padding:18px;border:1.5px dashed var(--line);border-radius:8px;color:var(--mute)}
 footer.band{border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
-@media(max-width:900px){.top,main .wrap{grid-template-columns:minmax(0,1fr)}.mapbox{position:relative;top:0}.mapbox svg{max-height:none}}
+@media(max-width:900px){.top,main .wrap{grid-template-columns:minmax(0,1fr)}.mapbox{position:relative;top:0;max-width:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
 <header class="band"><div class="wrap top">
-  <div><h1>Poblaciones de Coronel</h1><p class="lede">Busca una población por su nombre oficial o por como la conoce la gente, y mira dónde queda y en qué sector.</p></div>
-  <div><div class="search"><label for="q" hidden>Buscar población</label><input id="q" type="search" placeholder="Ej.: Lagunillas 4, Los Higgins, Unimar" autocomplete="off"><button type="button" id="clr" aria-label="Borrar búsqueda" hidden>×</button></div><div class="cnt" id="cnt">Cargando el mapa…</div></div>
+  <div><h1>Poblaciones de Coronel</h1><p class="lede">Busca una población por su nombre oficial o por como la conoce la gente, y el mapa te muestra dónde queda.</p></div>
+  <div><div class="search"><label for="q" hidden>Buscar población</label><input id="q" type="search" placeholder="Ej.: Lagunillas, Los Higgins, Unimar" autocomplete="off"><button type="button" id="clr" aria-label="Borrar búsqueda" hidden>×</button></div><div class="cnt" id="cnt">Cargando el mapa…</div></div>
 </div></header>
 
 <main class="band"><div class="wrap">
-  <div class="mapbox"><svg id="mapa" viewBox="0 0 386 815" role="group" aria-label="Mapa de Coronel por sectores"></svg></div>
-  <div><div class="chips" id="chips"></div><p class="zinfo" id="zinfo" hidden></p><div id="list"></div></div>
+  <div class="mapbox"><svg id="mapa" viewBox="0 0 386 815" role="img" aria-label="Mapa de Coronel con sus poblaciones"></svg><button type="button" class="reset" id="reset" hidden>Ver todo Coronel</button></div>
+  <div>
+    <section class="sel" id="sel" hidden aria-live="polite"></section>
+    <section class="lista"><h2 id="ltit">Todas las poblaciones</h2><ul id="list"></ul></section>
+  </div>
 </div></main>
 
-<footer class="band"><div class="wrap">Mapa con datos de © OpenStreetMap (ODbL). Los límites de los sectores son aproximados. "Por confirmar" indica poblaciones cuyo sector aún no está verificado; "sin punto" indica que todavía no tienen ubicación en el mapa.</div></footer>
+<footer class="band"><div class="wrap">Mapa con datos de © OpenStreetMap (ODbL). Las áreas marcadas como aproximadas se calculan a partir de las calles que rodean cada población y pueden no coincidir con sus límites reales.</div></footer>
 
 <script src="coronel-mapa.js"></script>
 <script>
 {
-/* Las poblaciones se cargan desde poblaciones.json, una fila por población:
-   {"nombre":"...","conocida_como":["..."],"sector":"lagunillas","lon":-73.15,"lat":-36.98,"cerca_de":["..."],"confirmar":true}
-   lon/lat son opcionales: se copian de Google Maps (clic derecho sobre el lugar). */
-const CM=window.CoronelMapa,SEC=CM.SECTORES;
+/* poblaciones.json: una fila por población. lon/lat se copian de Google Maps (clic derecho sobre el lugar).
+   {"nombre":"...","conocida_como":["..."],"sector":"...","lon":-73.15,"lat":-36.98,"cerca_de":["..."]}
+   poblaciones-areas.json: el área dibujada de cada población, por nombre (se genera a partir del mapa). */
+const CM=window.CoronelMapa;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nc=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/['’´`.]/g,'').toLowerCase();
 const norm=s=>nc(s).trim();
-const S={data:[],q:'',zona:null,pick:null};let svg=null;
+const slug=s=>nc(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const S={data:[],areas:{},q:'',pick:null,vb:[0,0,386,815]};let D=null,svg=$('mapa');
+const geo=p=>typeof p.lon==='number'&&typeof p.lat==='number';
 
 function hl(text,q){
   if(!q)return esc(text);
@@ -93,41 +97,104 @@ function hl(text,q){
   return esc(chars.slice(0,a).join(''))+'<mark>'+esc(chars.slice(a,b).join(''))+'</mark>'+esc(chars.slice(b).join(''));
 }
 const hit=(p,q)=>!q||[p.nombre,...(p.conocida_como||[]),...(p.cerca_de||[])].some(a=>norm(a).includes(q));
-const plural=n=>`${n} ${n===1?'población':'poblaciones'}`;
 
-function render(){
-  const q=norm(S.q),hits=S.data.filter(p=>hit(p,q)),shown=hits.filter(p=>!S.zona||p.sector===S.zona);
-  const counts={};hits.forEach(p=>counts[p.sector]=(counts[p.sector]||0)+1);
-  if(svg){
-    const lit=new Set(q?Object.keys(counts):[]),dim=new Set(q?SEC.map(s=>s.id).filter(id=>!counts[id]):[]);
-    const sub={};SEC.forEach(s=>{if(counts[s.id])sub[s.id]=plural(counts[s.id])});
-    const geo=shown.filter(p=>typeof p.lon==='number'&&typeof p.lat==='number');
-    const fuerte=S.pick?geo.filter(p=>p===S.pick):(q&&geo.length<=6?geo:[]);
-    const pins=[...geo.filter(p=>!fuerte.includes(p)).map(p=>({lon:p.lon,lat:p.lat})),...fuerte.map(p=>({lon:p.lon,lat:p.lat,t:p.nombre,fuerte:true}))];
-    CM.actualizar(svg,{sel:S.zona,lit,dim,sub,pins});
-  }
-  $('clr').hidden=!S.q;
-  $('cnt').textContent=q?(hits.length?`${hits.length} resultado${hits.length>1?'s':''} para “${S.q}”`:`No encontramos “${S.q}”`):`${S.data.length} poblaciones en ${SEC.length} sectores`;
-  $('chips').innerHTML=`<button type="button" class="chip" data-z="" aria-pressed="${!S.zona}">Todos</button>`+SEC.map(z=>`<button type="button" class="chip" data-z="${z.id}" aria-pressed="${S.zona===z.id}">${esc(z.n)}</button>`).join('');
-  const zs=SEC.find(z=>z.id===S.zona);$('zinfo').hidden=!zs;if(zs)$('zinfo').textContent=zs.b;
-  const groups=SEC.filter(z=>!S.zona||z.id===S.zona).map(z=>({z,ps:shown.filter(p=>p.sector===z.id).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))})).filter(g=>g.ps.length);
-  $('list').innerHTML=groups.length?groups.map(({z,ps})=>`<section class="grp"><h2>${esc(z.n)}<span>${plural(ps.length)}</span></h2><ul>${ps.map(p=>{const i=S.data.indexOf(p);return `<li><button type="button" data-i="${i}" aria-pressed="${S.pick===p}"><span><b>${hl(p.nombre,q)}</b>${p.conocida_como&&p.conocida_como.length?`<small>Conocida como ${p.conocida_como.map(a=>hl(a,q)).join(', ')}</small>`:''}${p.cerca_de&&p.cerca_de.length?`<small>Cerca de ${p.cerca_de.map(a=>hl(a,q)).join(', ')}</small>`:''}</span>${p.confirmar?'<span class="tag">por confirmar</span>':(typeof p.lon!=='number'?'<span class="tag">sin punto</span>':'')}</button></li>`}).join('')}</ul></section>`).join('')
-   :`<div class="empty">${S.q?`No hay poblaciones con “${esc(S.q)}”${S.zona?' en este sector':''}. Prueba con otro nombre o con cómo le dicen en el barrio.`:'Este sector todavía no tiene poblaciones cargadas.'}</div>`;
+/* ---- mapa ---- */
+function base(){
+  const ib=D.isla_box;
+  svg.innerHTML=`<g font-family="Hanken Grotesk,system-ui,sans-serif">
+   <rect x="-400" y="-400" width="${D.W+800}" height="${D.H+800}" fill="var(--sea)"/>
+   <path d="${D.tierra}" fill="var(--land)"/>
+   <rect x="${ib[0]}" y="${ib[1]}" width="${ib[2]}" height="${ib[3]}" rx="6" fill="var(--sea)" stroke="var(--mute)" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+   <path d="${D.sectores.isla.path}" fill="var(--land)" stroke="var(--street2)" vector-effect="non-scaling-stroke"/>
+   <path d="${Object.values(D.sectores).filter((z,i)=>z!==D.sectores.isla).map(z=>z.path).join('')}" fill="var(--urb)"/>
+   <path d="${D.urbano_lota}" fill="var(--line)"/>
+   <g id="area"></g>
+   <path d="${D.calles}" fill="none" stroke="var(--street)" stroke-width=".6" vector-effect="non-scaling-stroke"/>
+   <path d="${D.avenidas}" fill="none" stroke="var(--street2)" stroke-width="1.3" vector-effect="non-scaling-stroke"/>
+   <path d="${D.tren}" fill="none" stroke="var(--ink)" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
+   <path d="${D.ruta160}" fill="none" stroke="var(--bg)" stroke-width="5" vector-effect="non-scaling-stroke"/>
+   <path d="${D.ruta160}" fill="none" stroke="var(--road)" stroke-width="2.6" vector-effect="non-scaling-stroke"/>
+   <g id="ov"></g></g>`;
 }
-const pickZona=id=>{S.zona=S.zona===id||!id?null:id;S.pick=null;try{history.replaceState(null,'',S.zona?'#'+S.zona:location.pathname+location.search)}catch(e){};render()};
-$('mapa').addEventListener('click',e=>{const g=e.target.closest('[data-z]');if(g)pickZona(g.dataset.z)});
-$('mapa').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-z]');if(g){e.preventDefault();pickZona(g.dataset.z)}}});
-$('chips').onclick=e=>{const b=e.target.closest('[data-z]');if(b)pickZona(b.dataset.z)};
-$('list').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=S.data[+b.dataset.i];S.pick=S.pick===p?null:p;render();if(S.pick&&matchMedia('(max-width:900px)').matches)$('mapa').scrollIntoView({behavior:'smooth',block:'center'})};
-$('q').addEventListener('input',e=>{S.q=e.target.value;S.pick=null;render()});
-$('clr').onclick=()=>{S.q='';$('q').value='';S.pick=null;render();$('q').focus()};
+function txt(x,y,t,s,o={}){return `<text x="${x}" y="${y}" font-size="${s}" text-anchor="${o.a||'middle'}" font-weight="${o.w||400}" fill="${o.f||'var(--mute)'}" ${o.i?'font-style="italic"':''} ${o.r?`transform="rotate(${o.r} ${x} ${y})"`:''} style="paint-order:stroke;stroke:${o.h||'var(--land)'};stroke-width:${s*.28}px" pointer-events="none">${esc(t)}</text>`}
+function overlay(){
+  const [vx,vy,vw,vh]=S.vb,k=vw/D.W,q=norm(S.q);
+  const hits=new Set(S.data.filter(p=>q&&hit(p,q)));
+  let h='';
+  if(k>.6){
+    const [ox,oy]=CM.xy(-73.205,-36.93),[bx,by]=CM.xy(-73.168,-37.034),[lx,ly]=CM.xy(-73.1465,-36.986);
+    h+=txt(ox,oy,'Océano Pacífico',11*k,{i:1,h:'var(--sea)',r:-82})+txt(bx,by,'Bahía de Coronel',10*k,{i:1,h:'var(--sea)',a:'end'})
+     +txt(D.lota_c[0],D.lota_c[1]+8,'Lota',11*k,{w:600})+txt(D.W/2+40,14,'↑ San Pedro de la Paz',10*k)
+     +txt(lx,ly,'Ruta 160',10*k,{w:700,f:'var(--road)',r:62})+txt(D.sectores.isla.c[0],D.sectores.isla.c[1],'Isla Santa María',10*k,{w:700,h:'var(--sea)'});
+  }else{
+    const [lx,ly]=CM.xy(-73.1465,-36.986);if(lx>vx&&lx<vx+vw&&ly>vy&&ly<vy+vh)h+=txt(lx,ly,'Ruta 160',10*k,{w:700,f:'var(--road)',r:62});
+  }
+  // puntos
+  S.data.forEach((p,i)=>{if(!geo(p)||p===S.pick)return;const [x,y]=CM.xy(p.lon,p.lat),on=hits.has(p);
+    h+=`<g class="dot" data-i="${i}"><circle cx="${x}" cy="${y}" r="${9*k}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${(on?4.5:2.6)*k}" fill="${on?'var(--new)':'var(--ink)'}" stroke="${on?'var(--ink)':'none'}" stroke-width="${k}" opacity="${q&&!on?.25:.8}"/></g>`;
+    if((k<.42&&x>vx&&x<vx+vw&&y>vy&&y<vy+vh)||(on&&hits.size<=8))h+=txt(x+6*k,y+3.5*k,p.nombre,(on?11:9.5)*k,{a:'start',f:on?'var(--ink)':'var(--mute)',w:on?700:400});
+  });
+  if(S.pick&&geo(S.pick)){const [x,y]=CM.xy(S.pick.lon,S.pick.lat);
+    h+=`<g pointer-events="none" transform="translate(${x},${y}) scale(${k})"><path d="M0 0C-7-8-9-12-9-16A9 9 0 0 1 9-16C9-12 7-8 0 0Z" fill="var(--ink)"/><circle cy="-16" r="3.4" fill="var(--bg)"/></g>`+txt(x+11*k,y-12*k,S.pick.nombre,13*k,{a:'start',w:800,f:'var(--ink)',h:'var(--bg)'});}
+  svg.querySelector('#ov').innerHTML=h;
+}
+let anim=0;
+function zoomTo(t){
+  const from=S.vb.slice(),t0=performance.now(),dur=matchMedia('(prefers-reduced-motion:reduce)').matches?0:550;
+  cancelAnimationFrame(anim);
+  const step=now=>{const u=dur?Math.min(1,(now-t0)/dur):1,e=u<.5?2*u*u:1-(-2*u+2)**2/2;
+    S.vb=from.map((v,i)=>v+(t[i]-v)*e);svg.setAttribute('viewBox',S.vb.map(v=>v.toFixed(2)).join(' '));overlay();
+    if(u<1)anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step);
+}
+function encuadre(p){
+  const a=S.areas[p.nombre];let cx,cy,w;
+  if(a){const [x,y,bw,bh]=a.bbox;cx=x+bw/2;cy=y+bh/2;w=Math.max(bw*2.4,bh*2.4*D.W/D.H,70)}
+  else{[cx,cy]=CM.xy(p.lon,p.lat);w=80}
+  w=Math.min(w,D.W);const h=w*D.H/D.W;return [cx-w/2,cy-h/2,w,h];
+}
+/* ---- selección y lista ---- */
+function select(p,{zoom=true,scroll=false}={}){
+  S.pick=p;
+  const a=p&&S.areas[p.nombre];
+  svg.querySelector('#area').innerHTML=a?`<path d="${a.path}" fill="var(--new)" fill-opacity=".55" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:'';
+  $('reset').hidden=!p;
+  const box=$('sel');box.hidden=!p;
+  if(p){
+    box.innerHTML=`<h2>${esc(p.nombre)}</h2>${p.conocida_como&&p.conocida_como.length?`<p>Conocida como ${esc(p.conocida_como.join(', '))}</p>`:''}${p.cerca_de&&p.cerca_de.length?`<p>Cerca de ${esc(p.cerca_de.join(', '))}</p>`:''}<p class="nota">${!geo(p)?'Todavía no tiene ubicación en el mapa.':a?(a.real?'Área según OpenStreetMap.':'Área aproximada, calculada a partir de las calles que la rodean.'):'Ubicación aproximada.'}</p>`;
+    try{history.replaceState(null,'','#'+slug(p.nombre))}catch(e){}
+  }else{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  if(zoom)zoomTo(p&&geo(p)?encuadre(p):[0,0,D.W,D.H]);else overlay();
+  renderList();
+  if(scroll&&matchMedia('(max-width:900px)').matches)svg.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderList(){
+  const q=norm(S.q),hits=S.data.filter(p=>hit(p,q)).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+  $('clr').hidden=!S.q;
+  $('cnt').textContent=q?(hits.length?`${hits.length} resultado${hits.length>1?'s':''} para “${S.q}”`:`No encontramos “${S.q}”`):`${S.data.length} poblaciones · toca una en la lista o en el mapa`;
+  $('ltit').textContent=q?'Resultados':'Todas las poblaciones';
+  $('list').innerHTML=hits.length?hits.map(p=>`<li><button type="button" data-i="${S.data.indexOf(p)}" aria-pressed="${S.pick===p}"><span><b>${hl(p.nombre,q)}</b>${p.conocida_como&&p.conocida_como.length?`<small>Conocida como ${p.conocida_como.map(a=>hl(a,q)).join(', ')}</small>`:''}${p.cerca_de&&p.cerca_de.length?`<small>Cerca de ${p.cerca_de.map(a=>hl(a,q)).join(', ')}</small>`:''}</span>${geo(p)?'':'<span class="tag">sin ubicación</span>'}</button></li>`).join('')
+   :`<li class="empty">No hay poblaciones con “${esc(S.q)}”. Prueba con otro nombre o con cómo le dicen en el barrio.</li>`;
+}
+$('list').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=S.data[+b.dataset.i];select(S.pick===p?null:p,{scroll:true})};
+svg.addEventListener('click',e=>{const g=e.target.closest('.dot');if(g)select(S.data[+g.dataset.i])});
+$('reset').onclick=()=>select(null);
+let deb=0;
+$('q').addEventListener('input',e=>{S.q=e.target.value;renderList();overlay();clearTimeout(deb);
+  deb=setTimeout(()=>{const q=norm(S.q),h=q.length>=3?S.data.filter(p=>hit(p,q)):[];if(h.length===1&&h[0]!==S.pick)select(h[0])},450)});
+$('clr').onclick=()=>{S.q='';$('q').value='';renderList();overlay();$('q').focus()};
+addEventListener('hashchange',()=>{const p=S.data.find(x=>slug(x.nombre)===location.hash.slice(1));if(p&&p!==S.pick)select(p)});
+
 let intentos=0;
-const arrancar=()=>Promise.all([CM.cargar('coronel-mapa.json'),fetch('poblaciones.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})]).then(([,d])=>{
-  svg=CM.dibujar($('mapa'));
-  S.data=Array.isArray(d)?d.filter(p=>p&&typeof p.nombre==='string'&&SEC.some(z=>z.id===p.sector)):[];
-  const h=location.hash.slice(1);if(SEC.some(z=>z.id===h))S.zona=h;render();
+const arrancar=()=>Promise.all([CM.cargar('coronel-mapa.json'),
+  fetch('poblaciones.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),
+  fetch('poblaciones-areas.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,pob,areas])=>{
+  D=d;S.vb=[0,0,D.W,D.H];svg.setAttribute('viewBox',S.vb.join(' '));
+  S.data=Array.isArray(pob)?pob.filter(p=>p&&typeof p.nombre==='string'):[];S.areas=areas&&typeof areas==='object'?areas:{};
+  base();overlay();renderList();
+  const p=S.data.find(x=>slug(x.nombre)===location.hash.slice(1));if(p)select(p);
 }).catch(()=>{
-  if(++intentos<3){$('cnt').textContent='Cargando el mapa…';setTimeout(arrancar,1500*intentos);return}
+  if(++intentos<3){setTimeout(arrancar,1500*intentos);return}
   $('cnt').textContent='No se pudo cargar el mapa. Recarga la página.';
 });
 arrancar();
